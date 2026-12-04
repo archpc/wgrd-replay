@@ -125,6 +125,20 @@ class RuntimeProfileTests(unittest.TestCase):
             source_counts[key] = source_counts.get(key, 0) + 1
         self.assertEqual(source_counts, {"0x54b14220": 10, "0x50397c20": 7, "0x0": 11})
 
+    def test_runtime_ownership_sides_and_engine_killed_flags(self):
+        sides = {side["owning_object_ref"]: side
+                 for side in self.manifest["ownership"]["sides"]}
+        self.assertEqual(set(sides), {"0x00020004", "0x00020005"})
+        self.assertEqual(sides["0x00020005"]["unit_types"], {"Unit_VTT_323_NK": 6})
+        self.assertEqual((sides["0x00020005"]["units_destroyed"],
+                          sides["0x00020005"]["kills_credited"]), (3, 0))
+        self.assertEqual(sides["0x00020004"]["unit_types"]["Unit_Merkava_IIIB_Baz"], 2)
+        self.assertEqual((sides["0x00020004"]["units_destroyed"],
+                          sides["0x00020004"]["kills_credited"]), (0, 3))
+        chains = self.manifest["damage_lifecycle_observations"]
+        self.assertEqual([item["engine_killed_flag"]["value"] for item in chains],
+                         [True, True, True])
+
     def test_runtime_check_uses_al_low_byte_not_upper_eax(self):
         events = self.manifest["events"]
         lethal = [event for event in events if event["check"]["al_u8"] == 1]

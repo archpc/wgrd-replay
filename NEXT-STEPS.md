@@ -30,16 +30,16 @@ the structural authority. The recipe is in the
 | Entry → apply: source, target, amount, mode | observed + static | [runtime AAR](research/current-build/2026-11-02-runtime-aar.md) |
 | Source owner = engine-credited attacker (XP credit) | static | causal chain §2 |
 | Target/source unit types | observed + static index join | [unit data](research/current-build/2026-11-02-unit-data.md) |
-| Threshold → `Killed` composition and owner destroy | observed (AL, nested destroy) + static | causal chain §3 |
+| Threshold → native `Killed` message and owner destroy | observed (AL, nested destroy) + static; exported as `engine_killed_flag` | causal chain §3 |
+| Ownership (sides) | observed owner `+0x24` refs + static meaning; exported as `ownership.sides` | causal chain §6 |
 | `TIAKillGameplayMessage` | lifecycle only, not kill credit | causal chain §4 |
-| Kill table / kill points (debrief) | **open**: data source not located | type/count corroboration only |
+| Kill table / kill points (debrief) | corroboration only; provider not located | causal chain §7 |
 | Weapon identity | **open**: impact record layout not captured | — |
-| Team numbers in `Killed` message | **open**: not captured | — |
 | Movement / tactical events | **open**: position anchors are raw, uncalibrated | [position AAR](research/current-build/2026-11-02-position-aar.md) |
 
-## Clock hypotheses (tested, not proven)
+## Hypotheses (tested, not proven)
 
-`tests/test_aar_clock_hypotheses.py` checks these against pinned evidence. Any
+`tests/test_aar_hypotheses.py` checks these against pinned evidence. Any
 new replay with known UI times should be added to its `DISPLAYED` table.
 
 - **H1:** one replay frame is a 0.2 s deterministic tick. The impact clock equals
@@ -49,9 +49,11 @@ new replay with known UI times should be added to its `DISPLAYED` table.
 - **H2:** battle time starts at the opcode-0x13 frame. It matches two displayed
   battle durations (4:11 and 2:24) and one mid-battle UI point (replay 4:29 =
   battle 0:58).
-- **H3:** the replay actor `0xC0000066` is the parent group of runtime owners
-  `0xC0000067` and `0xC0000068`. This rests on key adjacency and shared GUID
-  parts only. Untested.
+- **H3:** the replay actor `0xC0000066` is the company owning runtime units
+  `0xC0000067`/`0xC0000068`. Its GUID is exactly `Company_Merkava_IIIB_Baz`,
+  whose member type matches both runtime owners, and the keys are adjacent.
+  The parent-child link is not runtime-observed. If H3 holds, player slot 0
+  owns side `0x00020004` (3 kills credited, then surrender).
 
 ## Next authorized capture (delta from v3)
 
